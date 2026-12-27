@@ -11,7 +11,7 @@ description: >-
 
 # stone 开发流程（stone-dev-flow · v1.0.0）
 
-本技能包将实战验证过的 **stone 开发流程**（「前松后紧双速开发 × 功能边界减法 × 风险螺旋 × 模块解耦 DAG × CUJ 真实端到端验收 × 逃逸缺陷闭环」）固化为跨 Agent 可执行剧本。完整理论依据与方法论溯源见 [THEORY.md](./THEORY.md)，安装与维护说明见 [README.md](./README.md)。
+本技能包将实战验证过的 **stone 开发流程**（「前松后紧双速开发 × 功能边界减法 × 风险螺旋 × 模块解耦 DAG × CUJ 真实端到端验收 × 逃逸缺陷闭环」）固化为跨 Agent 可执行剧本。完整理论依据与方法论溯源见 [THEORY.md](./THEORY.md)，安装与维护说明见 [README.md](./README.md)，浏览器可视化手册见 [index.html](./index.html)（后续每次更新本技能包时，须同步更新 `index.html` 与 `CHANGELOG.md`）。
 
 ## 核心权责边界（每次激活必守）
 

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stone 开发流程（stone-dev-flow · v1.0.0）使用与理论手册</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --fg: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --code-bg: #0f172a;
+    --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.65;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+  }
+  .badge-green {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: #a7f3d0;
+  }
+  .nav {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+  }
+  .nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+  .nav a:hover {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 24px 80px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 32px 34px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, 0.16);
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    line-height: 1.25;
+  }
+  .hero p {
+    margin: 0 0 18px;
+    font-size: 15px;
+    opacity: 0.94;
+    max-width: 820px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .hero-chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 5px 12px;
+    border-radius: 8px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .hero-chip:hover { background: rgba(255, 255, 255, 0.26); }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    margin: 18px 0 8px;
+    font-size: 15.5px;
+    color: #1e293b;
+  }
+  p { margin: 8px 0; color: #334155; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #f8fafc;
+  }
+  .box-blue { background: var(--primary-soft); border-color: #bfdbfe; }
+  .box-green { background: var(--green-soft); border-color: #a7f3d0; }
+  .box-amber { background: var(--amber-soft); border-color: #fde68a; }
+  .box-red { background: var(--red-soft); border-color: #fecaca; }
+  .box-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    margin-bottom: 6px;
+    color: var(--fg);
+  }
+  .flow-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 14px 0;
+  }
+  @media (max-width: 780px) { .flow-wrap { grid-template-columns: 1fr; } }
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 8px;
+    font-size: 13.5px;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .step-num.green { background: var(--green); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13.5px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  tr:nth-child(even) td { background: #fcfdff; }
+  .code-wrap {
+    position: relative;
+    margin: 10px 0 14px;
+  }
+  pre {
+    margin: 0;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  code {
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(30, 41, 59, 0.9);
+    color: #e2e8f0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #334155; }
+  .copy-inline {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+  .copy-inline:hover { border-color: var(--primary); color: var(--primary); }
+  details {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    background: #fff;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1e293b;
+  }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin: 4px 0; color: #334155; }
+  .footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12.5px;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span>stone 开发流程</span>
+      <span class="badge">stone-dev-flow</span>
+      <span class="badge badge-green">v1.0.0</span>
+    </div>
+    <nav class="nav">
+      <a href="#overview">全景流程</a>
+      <a href="#usage">怎么用</a>
+      <a href="#theory">理论依据</a>
+      <a href="#templates">模板与剧本</a>
+      <a href="#install">安装与分享</a>
+      <a href="#maintain">维护与更新</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <h1>stone 开发流程（stone-dev-flow）</h1>
+    <p>
+      面向复杂项目与 AI 辅助研发的跨 Agent 通用技能包。核心目标：让你把 <b>75% 的精力聚焦在“理解客户需求、裁剪功能边界、打磨交互逻辑、拍板里程碑”</b>；把调研、模块解耦编码、集成、真实环境端到端验收与自修 Bug 交给 AI 自动闭环。
+    </p>
+    <div class="hero-meta">
+      <a class="hero-chip" href="https://github.com/stone4487/stone-dev-flow" target="_blank" rel="noopener">GitHub: stone4487/stone-dev-flow ↗</a>
+      <span class="hero-chip">支持：Antigravity / Cursor / Codex / Claude Code / Gemini CLI</span>
+      <span class="hero-chip">标准：agentskills.io · 零依赖纯 Markdown</span>
+    </div>
+  </div>
+
+  <!-- 一、全景流程与权责边界 -->
+  <section id="overview">
+    <h2>一、核心全景：前松后紧 · 双速融合模型</h2>
+    <p>
+      告别“传统 8 阶段重文档瀑布流（写完所有代码最后才测、最后才部署）”，把研发拆成清晰的两段：<b>前半段你主导共创把方向与交互磨透，后半段冻结后切换低对话 AI 自治交付</b>。
+    </p>
+
+    <div class="flow-wrap">
+      <div class="box box-blue">
+        <div class="box-title">前半段：高价值共创期（你主导，不写正式业务代码）</div>
+        <div class="flow-step">
+          <span class="step-num">1</span>
+          <div><b>网络 + GitHub 双腿调研</b>：建立领域认知，直接拆 1–2 个开源底座源码，遵守竞品参照纪律（不照搬功能列表）。</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num">2</span>
+          <div><b>功能边界 5 步裁剪</b>：核心任务一句话 → 3–5 条 CUJ 关键用户旅程 → 减法检验 → 可逆性三分类 → 不做清单。</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num">3</span>
+          <div><b>静态 HTML 交互原型拍板</b>：浏览器里直接点通顺序与信息密度，拍板后生成 1 页 <code>PROJECT_PROFILE.md</code> 与 <code>AGENTS.md</code>。</div>
+        </div>
+      </div>
+
+      <div class="box box-green">
+        <div class="box-title">后半段：低对话自治期（AI 闭环，你只看里程碑 Gate）</div>
+        <div class="flow-step">
+          <span class="step-num green">4</span>
+          <div><b>风险螺旋调度</b>：永远先打穿风险最高/最容易失败的核心链路（外部 API / 核心引擎 / 部署环境），尽早暴露死穴。</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num green">5</span>
+          <div><b>四层解耦 + DAG 队列（Fresh Context）</b>：先锁 <code>CONTRACTS.md</code>，按 <code>TASKS.md</code> 逐模块独立完工、单文件 ≤600 行、每步干净上下文提交 Git。</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num green">6</span>
+          <div><b>独立 QA 真实 CUJ + 逃逸缺陷双问</b>：真实无痕浏览器跑通 7 类破坏性场景，0 阻断 Bug 才交你验收；漏网 Bug 先补红灯测试再修根因。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="box">
+        <div class="box-title">铁律 1 · 根因优先</div>
+        修 Bug 必给运行时证据与根因，严禁表面补丁或静默兜底。
+      </div>
+      <div class="box">
+        <div class="box-title">铁律 2 · 不放宽标准</div>
+        绝不通过删改有效断言或降低测试口径来凑绿灯。
+      </div>
+      <div class="box">
+        <div class="box-title">铁律 3 · U/D/R 证据制</div>
+        规则只认用户拍板 / 既有决策 / 一手调研，绝不凭印象瞎编。
+      </div>
+      <div class="box">
+        <div class="box-title">铁律 4 · 极简去 AI 味</div>
+        防功能堆叠与代码堆叠（AI Slop），业务界面零开发术语。
+      </div>
+    </div>
+  </section>
+
+  <!-- 二、日常怎么使用 -->
+  <section id="usage">
+    <h2>二、这个 Skill 怎么使用？（5 大日常场景）</h2>
+    <p>
+      安装后<b>新开一个会话</b>即可自动识别。不需要死背长指令，只要在关键节点自然语言带上「<b>按 stone 开发流程</b>」即可 100% 稳定触发（同一个会话触发一次即可；项目初始化生成 <code>AGENTS.md</code> 后后续会话全自动加载）。
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:170px;">场景</th>
+          <th>你直接发给 AI 的一句话（可点复制）</th>
+          <th style="width:300px;">AI 自动执行的剧本</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>1. 启动新项目</b><br><span style="color:#64748b;font-size:12px;">前半段共创期</span></td>
+          <td>
+            <span id="p1">按 stone 开发流程启动新项目：我要做【一句话目标】，客户是【谁】。先走前半段共创，暂不写正式业务代码。</span>
+            <button class="copy-inline" onclick="copyText('p1', this)">复制</button>
+          </td>
+          <td>读 <code>01-discovery-and-scope.md</code> → 双腿调研 → 5 步减法裁剪 → 出静态 HTML 原型供你拍板</td>
+        </tr>
+        <tr>
+          <td><b>2. 进自治开发</b><br><span style="color:#64748b;font-size:12px;">后半段低对话期</span></td>
+          <td>
+            <span id="p2">原型已拍板，按 stone 开发流程初始化项目文件（AGENTS.md / PROJECT_PROFILE.md / CONTRACTS.md / TASKS.md）并进入后半段低对话自治开发。</span>
+            <button class="copy-inline" onclick="copyText('p2', this)">复制</button>
+          </td>
+          <td>读 <code>02-risk-spiral-and-dag.md</code> → 风险螺旋排序 → 逐模块契约完工 + Fresh Context 提交 Git</td>
+        </tr>
+        <tr>
+          <td><b>3. 里程碑真实验收</b><br><span style="color:#64748b;font-size:12px;">交付前独立 QA</span></td>
+          <td>
+            <span id="p3">按 stone 开发流程跑一次独立 QA 真实场景 CUJ 验收，通过后再交给我验收报告和体验入口。</span>
+            <button class="copy-inline" onclick="copyText('p3', this)">复制</button>
+          </td>
+          <td>读 <code>03-cuj-qa-and-defects.md</code> → 独立 QA 在真实环境跑 CUJ + 7 类破坏性场景 + 视觉截图走查</td>
+        </tr>
+        <tr>
+          <td><b>4. 逃逸缺陷复盘</b><br><span style="color:#64748b;font-size:12px;">杜绝同类 Bug 复发</span></td>
+          <td>
+            <span id="p4">我测出一个问题：【填写现象】，按 stone 开发流程走逃逸缺陷复盘：先补复现红灯测试，再修根因。</span>
+            <button class="copy-inline" onclick="copyText('p4', this)">复制</button>
+          </td>
+          <td>追问为何现有测试没拦住 → 补稳定复现红灯用例 → 修根因并全绿回归</td>
+        </tr>
+        <tr>
+          <td><b>5. 接管半路老项目</b><br><span style="color:#64748b;font-size:12px;">棕地 4 步接管</span></td>
+          <td>
+            <span id="p5">这是一个已开发一半的项目，请按 stone 开发流程的棕地 4 步法接管（严禁推倒重写），本轮目标是【写目标】。</span>
+            <button class="copy-inline" onclick="copyText('p5', this)">复制</button>
+          </td>
+          <td>读 <code>04-brownfield-takeover.md</code> → 逆向建地图 → 先织现有核心 CUJ 保护网 → 局部绞杀解耦</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box box-amber">
+      <div class="box-title">决策分级规则（什么时候 AI 自己干，什么时候找你？）</div>
+      <ul>
+        <li><b>L1 实现级（AI 自决）</b>：命名、内部结构、样式微调、补单测——不打断你。</li>
+        <li><b>L2 可逆体验级（AI 先做）</b>：局部文案与排版——先落地，里程碑验收时一起看。</li>
+        <li><b>L3 关键决策级（暂停升级）</b>：范围变更、核心交互范式、不可逆架构、外部成本/合规、连续 3 轮自修卡死——AI 必须带「现状 + 2–3 个带依据选项 + 推荐项」让你 30 秒拍板。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 三、理论依据与方法论溯源 -->
+  <section id="theory">
+    <h2>三、理论依据与方法论溯源（为什么这样设计？）</h2>
+    <p>完整理论详见仓库中的 <code>THEORY.md</code>，以下为四大支柱的核心提炼：</p>
+
+    <div class="grid-2">
+      <div class="box">
+        <div class="box-title">支柱 1 · 产品边界减法哲学（源自《06-功能边界判断原则》升级）</div>
+        <ul>
+          <li>AI 写功能很快，但每个多余功能上线后都是持续的维护负债与界面干扰；</li>
+          <li>用<b>核心任务一句话 + 减法检验（砍掉它还能完成核心任务吗？）+ YAGNI 证据驱动 + 不做清单</b>守住边界；</li>
+          <li>针对复杂项目升级为「一里程碑 / 一解耦模块打穿一条核心 CUJ 闭环」，并把减法延伸到代码层防 AI Slop；</li>
+          <li>上线后设<b>使用率红线（&lt;5% 评估下线或简化）</b>。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <div class="box-title">支柱 2 · 风险螺旋 &amp; Orchestrated Task &amp; CUJ First</div>
+        <ul>
+          <li><b>1 页 Project Profile</b>：锁死业务/技术目标与“总是修复根因、不主动放宽测试标准”；</li>
+          <li><b>风险螺旋模型</b>：先挑风险最高的核心链路打穿，再重估进度；</li>
+          <li><b>四角色编排 + Independent Reviewer</b>：杜绝自己给自己打分签字；</li>
+          <li><b>CUJ First + DAG 队列 + Escaped Defects 双问</b>：测试网随缺陷自动进化。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <div class="box-title">支柱 3 · 2025–2026 海外顶级 AI 工程实践</div>
+        <ul>
+          <li><b>土豆姐 Lauren Tan（<code>@poteto</code> / <code>backnotprop/pstack</code>）</b>：把工程纪律编译成可执行 Skill 剧本（<code>/why</code>、<code>/tdd</code>、<code>/unslop</code>），不靠口头提醒；</li>
+          <li><b>Harness Engineering</b>（<code>Agent = Model + Harness</code>）：前置 Guides + 后置确定性 Sensors；</li>
+          <li><b>Karpathy / Boris Cherny / Ralph Fresh-Context Loop</b>：用极简 <code>AGENTS.md</code> + 干净上下文队列消灭长对话腐烂；</li>
+          <li><b>跨工具开放标准</b>：<code>AGENTS.md</code> + <code>.agents/skills/</code> + 确定性 <code>verify</code> 脚本。</li>
+        </ul>
+      </div>
+      <div class="box box-red">
+        <div class="box-title">支柱 4 · 真实复杂项目实战教训（18 会话 / 301 截图复盘）</div>
+        <ul>
+          <li><b>84 个假 DOM 单测全绿，但真浏览器测试 = 0</b> → 被迫人工截 301 张图抓 Bug ⇒ 倒逼出 <b>真实环境 CUJ + 7 类破坏性场景</b>；</li>
+          <li><b>3 个 500K 巨无霸会话 + 2.2 万行单文件 + 1,589 轮长上下文大图</b> ⇒ 倒逼出 <b>单文件 ≤600 行 + Fresh Context + 截图只读子 Agent 隔离</b>；</li>
+          <li><b>65 份分散文档互相矛盾</b> ⇒ 压缩为 <b>4 份极简活文档</b>；</li>
+          <li><b>501 行静态 HTML 预览 1 轮定型 V0.4</b> ⇒ 固化为前半段核心动作。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四、内置剧本与项目模板 -->
+  <section id="templates">
+    <h2>四、内置 4 套剧本与 4 份跨 Agent 模板</h2>
+    <p>技能包采用<b>渐进式按需加载</b>：启动只占极少 Token，按场景精准读取对应剧本。</p>
+
+    <table>
+      <thead>
+        <tr><th>文件路径</th><th>角色</th><th>核心内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>SKILL.md</code></td><td>主入口</td><td>触发词路由 + 人机权责边界 + 4 条实施铁律</td></tr>
+        <tr><td><code>references/01-discovery-and-scope.md</code></td><td>剧本 01</td><td>网络+GitHub 双腿调研、竞品参照纪律、5 步减法裁剪、静态原型规范</td></tr>
+        <tr><td><code>references/02-risk-spiral-and-dag.md</code></td><td>剧本 02</td><td>风险螺旋、四层解耦契约、DAG 队列、Fresh Context 与 L1/L2/L3 决策升级</td></tr>
+        <tr><td><code>references/03-cuj-qa-and-defects.md</code></td><td>剧本 03</td><td>独立 QA 角色分离、真实环境 7 类破坏性场景矩阵、Escaped Defects 双问</td></tr>
+        <tr><td><code>references/04-brownfield-takeover.md</code></td><td>剧本 04</td><td>老项目 4 步安全接管（逆向测绘 → CUJ 保护网 → 局部绞杀解耦 → 增量切换）</td></tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>查看模板 1：跨 Agent 项目根目录 <code>AGENTS.md</code>（点击展开）</summary>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyPre(this)">复制模板</button>
+        <pre><code># AGENTS.md
+
+&gt; 跨 Agent 统一入口（Antigravity / Cursor / Codex / Gemini CLI 原生读取；Claude Code 可建 1 行 CLAUDE.md 指向本文件）。保持 ≤60 行。
+
+## 必读上下文（按需读取，禁止盲扫全库）
+- 项目宪法与 CUJ：`PROJECT_PROFILE.md`
+- 模块接口契约：`CONTRACTS.md`
+- 代码目录地图：`REPO_MAP.md`
+- 当前任务拓扑队列：`TASKS.md`
+
+## 确定性校验命令（交付前必须全绿）
+- 构建 / 语法检查：`&lt;填写命令&gt;`
+- 模块契约单测：`&lt;填写命令&gt;`
+- 真实环境 CUJ 验收：`&lt;填写命令&gt;`
+
+## 不可违背的实施铁律
+1. 根因优先：修 Bug 必须给运行时证据与根因，禁打补丁、静默 return 或未经同意的静默兜底。
+2. 禁止放宽测试：绝不删改有效断言或降级验收标准来凑绿灯。
+3. 逃逸缺陷双问：人工/客户测出 Bug 先补稳定复现红灯测试，再修根因验全绿。
+4. 模块化与极简：单文件尽量 &lt;=600 行；业务界面与用户回复零开发术语、零废话。
+5. 决策升级：L1 自决；范围/核心交互/不可逆架构/成本或连续 3 轮卡死暂停给 2–3 个带依据选项。</code></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary>查看模板 2：1 页项目宪法 <code>PROJECT_PROFILE.md</code>（点击展开）</summary>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyPre(this)">复制模板</button>
+        <pre><code># Project Profile（1 页项目宪法）
+
+## 1. 核心任务一句话
+本项目帮【目标用户】完成【唯一核心任务】。
+
+## 2. 关键用户旅程（CUJ First —— 最高验收标准）
+- CUJ-1：【真实用户输入 → 系统处理 → 可验证真实输出】
+- CUJ-2：【...】
+- CUJ-3：【...】
+
+## 3. 功能边界（减法检验产出）
+- 本里程碑必做（最短闭环）：...
+- 架构留位（只留接口插槽，暂不实现）：...
+- 明确不做清单（防火墙）：...
+
+## 4. 架构原则与技术硬指标
+- 四层解耦：UI / 编排 / 独立业务模块 / 外部适配层（契约见 `CONTRACTS.md`）
+- 性能 / 安全 / 兼容底线：...
+
+## 5. 当前风险排序（决定风险螺旋顺序）
+1. Risk 1（最高，第 1 螺旋先打穿）：...
+2. Risk 2：...</code></pre>
+      </div>
+    </details>
+  </section>
+
+  <!-- 五、安装与分享给别人 -->
+  <section id="install">
+    <h2>五、安装与分享给别人（全平台通用）</h2>
+    <p>把仓库地址 <code>https://github.com/stone4487/stone-dev-flow</code> 发给对方，按对方使用的 AI 工具执行对应命令后<b>新开会话</b>即可：</p>
+
+    <h3>1. Antigravity / Cursor / Codex / Gemini CLI（全局安装）</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyPre(this)">复制</button>
+      <pre><code># Windows (PowerShell)
+git clone https://github.com/stone4487/stone-dev-flow.git "$env:USERPROFILE\.agents\skills\stone-dev-flow"
+
+# macOS / Linux
+git clone https://github.com/stone4487/stone-dev-flow.git ~/.agents/skills/stone-dev-flow</code></pre>
+    </div>
+
+    <h3>2. Claude Code（全局安装）</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyPre(this)">复制</button>
+      <pre><code># Windows (PowerShell)
+git clone https://github.com/stone4487/stone-dev-flow.git "$env:USERPROFILE\.claude\skills\stone-dev-flow"
+
+# macOS / Linux
+git clone https://github.com/stone4487/stone-dev-flow.git ~/.claude/skills/stone-dev-flow</code></pre>
+    </div>
+
+    <h3>3. 单项目团队共享 / 无 Git 发 ZIP</h3>
+    <ul>
+      <li><b>项目级共享</b>：克隆到目标代码仓库的 <code>.agents/skills/stone-dev-flow</code> 并提交 Git，团队成员拉代码即共享。</li>
+      <li><b>无 Git 环境</b>：在 GitHub 点 <code>Code → Download ZIP</code>，解压并重命名为 <code>stone-dev-flow</code> 放进上述 <code>skills/</code> 目录即可。</li>
+    </ul>
+  </section>
+
+  <!-- 六、作者后续维护与同步更新 -->
+  <section id="maintain">
+    <h2>六、后续维护与更新规范（给 Stone 的备忘）</h2>
+    <table>
+      <thead>
+        <tr><th style="width:180px;">项</th><th>路径 / 地址</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>本地主维护仓库</b></td><td><code>H:\AI工具\stone-dev-flow</code></td></tr>
+        <tr><td><b>本机全局生效目录</b></td><td><code>C:\Users\AAA\.agents\skills\stone-dev-flow</code></td></tr>
+        <tr><td><b>GitHub 仓库主页</b></td><td><a href="https://github.com/stone4487/stone-dev-flow" target="_blank" rel="noopener">https://github.com/stone4487/stone-dev-flow</a></td></tr>
+        <tr><td><b>Git 推送地址</b></td><td><code>https://github.com/stone4487/stone-dev-flow.git</code>（分支 <code>main</code>）</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box box-blue">
+      <div class="box-title">每次更新技能包时的同步检查清单（含本 HTML 文件）</div>
+      <ol style="margin:6px 0;padding-left:20px;">
+        <li>在 <code>H:\AI工具\stone-dev-flow</code> 修改对应的 <code>SKILL.md</code> / <code>references/*.md</code> / <code>resources/*.md</code> / <code>THEORY.md</code>；</li>
+        <li><b>同步更新本文件 <code>index.html</code></b> 与 <code>CHANGELOG.md</code> 的版本号与变更摘要；</li>
+        <li>执行一键同步脚本并推送到 GitHub（他人只需 <code>git pull</code> 即可升级）：</li>
+      </ol>
+    </div>
+
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyPre(this)">复制</button>
+      <pre><code>cd "H:\AI工具\stone-dev-flow"
+.\sync-local.ps1
+git add -A
+git commit -m "chore: 更新 stone-dev-flow (v1.x.x)"
+git push origin main</code></pre>
+    </div>
+
+    <h3>版本记录（Changelog）</h3>
+    <ul>
+      <li><b>v1.0.0（2026-12-27）</b>：首个正式版本发布——内置 <code>SKILL.md</code>、4 套按需剧本、4 份跨 Agent 模板、完整理论文档 <code>THEORY.md</code>、本可视化手册 <code>index.html</code> 与本机一键同步脚本 <code>sync-local.ps1</code>。</li>
+    </ul>
+  </section>
+
+  <div class="footer">
+    stone 开发流程（stone-dev-flow · v1.0.0）｜本地源仓库：H:\AI工具\stone-dev-flow ｜ MIT License
+  </div>
+
+</main>
+
+<script>
+function copyText(id, btn) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var txt = el.textContent || '';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { flashBtn(btn); });
+  } else {
+    fallbackCopy(txt, btn);
+  }
+}
+function copyPre(btn) {
+  var pre = btn.parentNode && btn.parentNode.querySelector('pre');
+  if (!pre) return;
+  var txt = pre.textContent || '';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { flashBtn(btn); });
+  } else {
+    fallbackCopy(txt, btn);
+  }
+}
+function fallbackCopy(txt, btn) {
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); flashBtn(btn); } catch (e) {}
+  document.body.removeChild(ta);
+}
+function flashBtn(btn) {
+  if (!btn) return;
+  var old = btn.textContent;
+  btn.textContent = '已复制 ✓';
+  setTimeout(function () { btn.textContent = old; }, 1500);
+}
+</script>
+</body>
+</html>

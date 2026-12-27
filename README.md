@@ -66,6 +66,7 @@ git clone https://github.com/stone4487/stone-dev-flow.git .agents/skills/stone-d
 ```text
 stone-dev-flow/
 ├── SKILL.md                             # 技能主入口（触发路由 + 4 条实施铁律，按需加载）
+├── index.html                           # 单文件可视化手册（双击浏览器直开，每次更新须同步维护）
 ├── README.md                            # 使用说明与维护手册（本文件）
 ├── THEORY.md                            # 理论依据、业界方法论对比与实战复盘溯源
 ├── CHANGELOG.md                         # 版本演进记录
@@ -104,7 +105,7 @@ stone-dev-flow/
 - **Git 推送地址（HTTPS）**：`https://github.com/stone4487/stone-dev-flow.git`
 
 ### 日常更新与发布 3 步走
-以后你在 `H:\AI工具\stone-dev-flow` 改完任何剧本、模板或新增经验后：
+以后你在 `H:\AI工具\stone-dev-flow` 改完任何剧本、模板或新增经验后，**请同步更新 `index.html`（可视化手册）与 `CHANGELOG.md`**：
 
 ```powershell
 cd "H:\AI工具\stone-dev-flow"

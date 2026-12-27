@@ -7,7 +7,7 @@ if (-not (Test-Path $dst)) {
   New-Item -ItemType Directory -Force -Path $dst | Out-Null
 }
 
-$items = @("SKILL.md", "README.md", "THEORY.md", "CHANGELOG.md", "LICENSE", "references", "resources")
+$items = @("SKILL.md", "README.md", "THEORY.md", "CHANGELOG.md", "LICENSE", "index.html", "references", "resources")
 foreach ($item in $items) {
   $from = Join-Path $src $item
   if (Test-Path $from) {
