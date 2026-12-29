@@ -1,18 +1,29 @@
 # stone 开发流程（`stone-dev-flow`）
 
-> **面向复杂项目与 AI 辅助研发的跨 Agent 通用技能包（符合 `agentskills.io` 开放标准）**  
+> **三层物理闭环 AI 研发工程套件（Antigravity 完整插件 + `agentskills.io` 跨 Agent 通用技能包）**  
 > 适用工具：**Google Antigravity** · **Cursor** · **Codex** · **Claude Code** · **Gemini CLI**
 
 **仓库地址**：`https://github.com/stone4487/stone-dev-flow`  
-**核心目标**：让产品负责人 / 开发者把 **75% 的精力聚焦在“理解客户需求、裁剪功能边界、打磨核心交互、拍板里程碑”**；把调研、解耦模块化开发、集成、真实环境端到端验收与自修 Bug 交给 AI 自动闭环，彻底告别“AI 写假测试全绿、人被迫截几百张图当肉测员”。
+**核心架构（v2.0.0 三层闭环，不靠 AI 自觉）**：
+1. **第 1 层 · 常驻反射神经（`rules/AGENTS.md`）**：≤20 行 `always_on` 极简铁律，每轮强制注入，不靠用户口头提醒或 AI 记性；
+2. **第 2 层 · 按需操作手册（`SKILL.md` + `references/01–05`）**：渐进式加载，零 Token 浪费；
+3. **第 3 层 · 物理裁判门禁（`hooks/stop-gate.mjs` + `scripts/verify.mjs`）**：基于 Antigravity 原生 **`Stop` Hook**，AI 准备停下来交付半成品时自动跑验证脚本与基线检查，未过直接打回重修（内置最多 2 次防死循环安全阀，纯问答毫秒放行）。
 
 ---
 
 ## 一、快速安装（1 分钟上手）
 
-### 方式 1：Git 一行命令安装（推荐，支持后续 `git pull` 一键升级）
+### 方式 1：Antigravity 一键安装完整三层插件（Rule + Skill + Stop 门禁）
 
-**Antigravity / Cursor / Codex / Gemini CLI（全局生效，所有项目可用）：**
+```powershell
+# Windows (PowerShell)
+git clone https://github.com/stone4487/stone-dev-flow.git "$env:USERPROFILE\.gemini\config\plugins\stone-dev-flow"
+# 或克隆到任意本地目录后执行 .\sync-local.ps1（会同时同步 Antigravity 插件与 ~/.agents/skills/）
+```
+
+### 方式 2：其他 Agent（Cursor / Codex / Claude Code / Gemini CLI）安装 Skill + 中立门禁
+
+**Cursor / Codex / Gemini CLI（全局生效）：**
 ```bash
 # macOS / Linux
 git clone https://github.com/stone4487/stone-dev-flow.git ~/.agents/skills/stone-dev-flow
@@ -32,16 +43,14 @@ git clone https://github.com/stone4487/stone-dev-flow.git ~/.claude/skills/stone
 git clone https://github.com/stone4487/stone-dev-flow.git "$env:USERPROFILE\.claude\skills\stone-dev-flow"
 ```
 
-**团队单项目共享（随代码仓库走）：**
-```bash
-# 放到目标代码仓库根目录的 .agents/skills/ 下并提交 Git
-git clone https://github.com/stone4487/stone-dev-flow.git .agents/skills/stone-dev-flow
-```
+### 为现有老项目 / 全新项目一键接入中立门禁（跨所有 Agent 生效）
+```powershell
+# 现有老项目（不覆盖已有文件，仅补齐 AGENTS.md + CLAUDE.md + scripts/verify.mjs）
+node "H:\AI工具\stone-dev-flow\scripts\init-project.mjs" "你的项目目录" --mode brownfield
 
-### 方式 2：无 Git 环境 —— 直接下载 ZIP
-1. 在 GitHub 页面点击 **Code → Download ZIP** 并解压；
-2. 将文件夹重命名为 `stone-dev-flow`，放到上述对应工具的 `skills/` 目录中；
-3. **新开一个会话**即可自动识别激活。
+# 全新项目（额外补齐 PROJECT_PROFILE.md + CONTRACTS.md + TASKS.md）
+node "H:\AI工具\stone-dev-flow\scripts\init-project.mjs" "你的新项目目录" --mode new
+```
 
 ---
 

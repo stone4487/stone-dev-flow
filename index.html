@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>stone 开发流程（stone-dev-flow · v1.0.0）使用与理论手册</title>
+<title>stone 开发流程（stone-dev-flow · v1.1.1）使用与理论手册</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -310,7 +310,7 @@
     <div class="brand">
       <span>stone 开发流程</span>
       <span class="badge">stone-dev-flow</span>
-      <span class="badge badge-green">v1.0.0</span>
+      <span class="badge badge-green">v2.0.0</span>
     </div>
     <nav class="nav">
       <a href="#overview">全景流程</a>
@@ -332,8 +332,8 @@
     </p>
     <div class="hero-meta">
       <a class="hero-chip" href="https://github.com/stone4487/stone-dev-flow" target="_blank" rel="noopener">GitHub: stone4487/stone-dev-flow ↗</a>
-      <span class="hero-chip">支持：Antigravity / Cursor / Codex / Claude Code / Gemini CLI</span>
-      <span class="hero-chip">标准：agentskills.io · 零依赖纯 Markdown</span>
+      <span class="hero-chip">支持：Antigravity 三层插件 / Cursor / Codex / Claude Code / Gemini CLI</span>
+      <span class="hero-chip">架构：always_on 铁律 × 按需 Skill × Stop 物理门禁</span>
     </div>
   </div>
 
@@ -373,7 +373,7 @@
         </div>
         <div class="flow-step">
           <span class="step-num green">6</span>
-          <div><b>独立 QA 真实 CUJ + 逃逸缺陷双问</b>：真实无痕浏览器跑通 7 类破坏性场景，0 阻断 Bug 才交你验收；漏网 Bug 先补红灯测试再修根因。</div>
+          <div><b>独立 QA 真实 CUJ + 业务常识对抗盲测</b>：真实无痕浏览器跑通 8 类破坏性场景（含跨界对抗裸审）+ 高频缺陷回归库，0 阻断 Bug 才交你验收；漏网 Bug 先补红灯测试再修根因并跨项目沉淀。</div>
         </div>
       </div>
     </div>
@@ -435,7 +435,7 @@
             <span id="p3">按 stone 开发流程跑一次独立 QA 真实场景 CUJ 验收，通过后再交给我验收报告和体验入口。</span>
             <button class="copy-inline" onclick="copyText('p3', this)">复制</button>
           </td>
-          <td>读 <code>03-cuj-qa-and-defects.md</code> → 独立 QA 在真实环境跑 CUJ + 7 类破坏性场景 + 视觉截图走查</td>
+          <td>读 <code>03-cuj-qa-and-defects.md</code> + <code>05-defect-regression-bank.md</code> → 独立 QA 跑 CUJ + 8 类破坏性场景（含业务常识对抗裸审）+ 高频缺陷回归库</td>
         </tr>
         <tr>
           <td><b>4. 逃逸缺陷复盘</b><br><span style="color:#64748b;font-size:12px;">杜绝同类 Bug 复发</span></td>
@@ -521,11 +521,12 @@
         <tr><th>文件路径</th><th>角色</th><th>核心内容</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>SKILL.md</code></td><td>主入口</td><td>触发词路由 + 人机权责边界 + 4 条实施铁律</td></tr>
+        <tr><td><code>SKILL.md</code></td><td>主入口</td><td>触发词路由 + 人机权责边界 + 5 条实施铁律（含反假智能与对抗裸审）</td></tr>
         <tr><td><code>references/01-discovery-and-scope.md</code></td><td>剧本 01</td><td>网络+GitHub 双腿调研、竞品参照纪律、5 步减法裁剪、静态原型规范</td></tr>
         <tr><td><code>references/02-risk-spiral-and-dag.md</code></td><td>剧本 02</td><td>风险螺旋、四层解耦契约、DAG 队列、Fresh Context 与 L1/L2/L3 决策升级</td></tr>
-        <tr><td><code>references/03-cuj-qa-and-defects.md</code></td><td>剧本 03</td><td>独立 QA 角色分离、真实环境 7 类破坏性场景矩阵、Escaped Defects 双问</td></tr>
+        <tr><td><code>references/03-cuj-qa-and-defects.md</code></td><td>剧本 03</td><td>独立 QA 角色分离、真实环境 8 类破坏性场景矩阵、对抗原始输出裸审、Escaped Defects 闭环</td></tr>
         <tr><td><code>references/04-brownfield-takeover.md</code></td><td>剧本 04</td><td>老项目 4 步安全接管（逆向测绘 → CUJ 保护网 → 局部绞杀解耦 → 增量切换）</td></tr>
+        <tr><td><code>references/05-defect-regression-bank.md</code></td><td>回归库 05</td><td>跨项目高频逃逸缺陷回归清单（D-01 ~ D-08），同类任务 QA 门禁必逐条过检</td></tr>
       </tbody>
     </table>
 
@@ -628,7 +629,8 @@ git clone https://github.com/stone4487/stone-dev-flow.git ~/.claude/skills/stone
       </thead>
       <tbody>
         <tr><td><b>本地主维护仓库</b></td><td><code>H:\AI工具\stone-dev-flow</code></td></tr>
-        <tr><td><b>本机全局生效目录</b></td><td><code>C:\Users\AAA\.agents\skills\stone-dev-flow</code></td></tr>
+        <tr><td><b>Antigravity 插件目录</b></td><td><code>C:\Users\AAA\.gemini\config\plugins\stone-dev-flow</code>（含 Rule + Skill + Stop Hook）</td></tr>
+        <tr><td><b>跨 Agent 全局 Skill 目录</b></td><td><code>C:\Users\AAA\.agents\skills\stone-dev-flow</code></td></tr>
         <tr><td><b>GitHub 仓库主页</b></td><td><a href="https://github.com/stone4487/stone-dev-flow" target="_blank" rel="noopener">https://github.com/stone4487/stone-dev-flow</a></td></tr>
         <tr><td><b>Git 推送地址</b></td><td><code>https://github.com/stone4487/stone-dev-flow.git</code>（分支 <code>main</code>）</td></tr>
       </tbody>
@@ -654,12 +656,15 @@ git push origin main</code></pre>
 
     <h3>版本记录（Changelog）</h3>
     <ul>
+      <li><b>v2.0.0（2026-12-29）</b>：升级为<b>三层物理闭环工程套件</b>——新增 <code>plugin.json</code>、常驻 <code>always_on</code> 极简铁律 <code>rules/AGENTS.md</code>、基于 Antigravity 原生 <code>Stop</code> Hook 的物理交付门禁 <code>hooks/stop-gate.mjs</code>（纯问答毫秒放行、自动跑 <code>scripts/verify.mjs</code> 与语法/垃圾文件基线检、内置最多 2 次防死循环安全阀），以及跨项目/跨 Agent 一键接入脚本 <code>scripts/init-project.mjs</code>。</li>
+      <li><b>v1.1.1（2026-12-29）</b>：在回归库 <code>05-defect-regression-bank.md</code> 追加 <code>D-07</code>（禁止另起平行测试页割裂原页面体验）与 <code>D-08</code>（每次交付强制递增版本号并更新 <code>CHANGELOG.md</code>）。</li>
+      <li><b>v1.1.0（2026-12-29）</b>：新增第 5 条实施铁律（禁止假智能造假 + 交付必须裸露 6–10 组对抗样本原始输出）、将破坏性场景升级为 8 类（补齐「业务常识对抗盲测」），并新增跨项目持久化高频缺陷回归库 <code>references/05-defect-regression-bank.md</code>（D-01 ~ D-06）。</li>
       <li><b>v1.0.0（2026-12-27）</b>：首个正式版本发布——内置 <code>SKILL.md</code>、4 套按需剧本、4 份跨 Agent 模板、完整理论文档 <code>THEORY.md</code>、本可视化手册 <code>index.html</code> 与本机一键同步脚本 <code>sync-local.ps1</code>。</li>
     </ul>
   </section>
 
   <div class="footer">
-    stone 开发流程（stone-dev-flow · v1.0.0）｜本地源仓库：H:\AI工具\stone-dev-flow ｜ MIT License
+    stone 开发流程（stone-dev-flow · v2.0.0）｜本地源仓库：H:\AI工具\stone-dev-flow ｜ MIT License
   </div>
 
 </main>

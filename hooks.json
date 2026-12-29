@@ -1,0 +1,11 @@
+{
+  "stone-dev-flow-stop-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node hooks/stop-gate.mjs",
+        "timeout": 55
+      }
+    ]
+  }
+}

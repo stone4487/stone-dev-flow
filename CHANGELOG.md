@@ -1,5 +1,23 @@
 # Changelog — stone 开发流程（`stone-dev-flow`）
 
+## v2.0.0 (2026-12-29)
+- **架构升级：从“纯 Skill 文档”升级为“三层物理闭环工程套件（Antigravity 插件 + 跨 Agent 套件）”**：
+  - **第 1 层（常驻反射神经）**：新增 `rules/AGENTS.md`（≤20 行 `always_on` 极简铁律），每轮强注入核心红线与场景路由，不再依赖用户口头提醒或 AI 记性；
+  - **第 2 层（按需操作手册）**：保留 `SKILL.md` + `references/01–05` + `resources/` 渐进式加载，零 Token 浪费；
+  - **第 3 层（物理裁判门禁）**：新增 `plugin.json`、`hooks.json` 与 `hooks/stop-gate.mjs`（基于 Antigravity 原生 **`Stop` Hook**，而非每步误触发的 `PostInvocation`），在 AI 准备停下来交付的瞬间自动拦截：
+    - 纯问答/无代码变更毫秒级放行；
+    - 优先运行项目中立脚本 `scripts/verify.mjs`（或 `npm run verify`），无脚本时自动兜底检查改动文件的 JS 语法、JSON 合法性与多余副本垃圾文件；
+    - 内置防死循环安全阀（单轮最多强行打回 `2` 次，防止烧光算力）。
+- **多项目 & 跨 Agent 一键接入**：新增 `resources/verify.template.mjs` 与 `scripts/init-project.mjs`（支持 `--mode brownfield|new`，安全不覆盖已有文件），并升级 `sync-local.ps1` 同时同步 Antigravity 全局插件目录与 `~/.agents/skills/`。
+
+## v1.1.1 (2026-12-29)
+- 在 `references/05-defect-regression-bank.md` 追加 **`D-07`（禁止另起平行测试页割裂原主页面体验）** 与 **`D-08`（每次交付必须自动递增版本号并同步更新 `CHANGELOG.md`）**。
+
+## v1.1.0 (2026-12-29)
+- **反假智能与原始输出裸审（铁律 5）**：在 `SKILL.md` 新增第 5 条实施铁律，明令禁止用静态 `if/else` 死模板冒充真语义智能；里程碑交付必须裸露 6–10 组对抗样本的原始输入与完整原始输出，禁止只报汇总全绿数字。
+- **第 8 类破坏性场景（业务常识对抗盲测）**：在 `references/03-cuj-qa-and-defects.md` 将 7 类技术级破坏性场景升级为 **8 类**，新增第 8 类 `Anti-Happy-Path` 跨维度业务常识对抗抽测，专门拦截残留词、大类默认值张冠李戴与场景前后分裂。
+- **跨项目高频逃逸缺陷回归库**：新增 `references/05-defect-regression-bank.md`，沉淀 `D-01 ~ D-06` 六条跨项目通用缺陷模式；每次同类任务 QA 门禁前必逐条过检，逃逸缺陷闭环升级为三步（追责补测 → 根治 → 跨项目沉淀）。
+
 ## v1.0.0 (2026-12-27)
 - 首个正式开源与个人长期维护版本发布（仓库：`https://github.com/stone4487/stone-dev-flow`）。
 - 完整内置：

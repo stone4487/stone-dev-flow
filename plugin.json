@@ -1,0 +1,26 @@
+{
+  "name": "stone-dev-flow",
+  "displayName": "stone 开发流程 (stone-dev-flow)",
+  "version": "2.0.0",
+  "description": "三层闭环 AI 研发工程套件：always_on 极简铁律 + 按需加载方法论 Skill + Stop 生命周期物理门禁，防止 AI 偷懒与交付半成品。",
+  "author": {
+    "name": "stone4487",
+    "url": "https://github.com/stone4487"
+  },
+  "homepage": "https://github.com/stone4487/stone-dev-flow",
+  "repository": "https://github.com/stone4487/stone-dev-flow",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "harness",
+    "qa",
+    "cuj",
+    "stop-hook",
+    "stone-dev-flow"
+  ],
+  "suggestedPrompts": [
+    "按 stone 开发流程启动一个新项目：先做需求边界裁剪和静态原型",
+    "接管当前老项目：按 stone 开发流程先建 CUJ 回归保护网再增量改造",
+    "按 stone 开发流程对当前里程碑做独立 QA 与真实环境验收"
+  ]
+}
