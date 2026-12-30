@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>stone 开发流程（stone-dev-flow · v2.0.0）使用与理论手册</title>
+<title>stone 开发流程（stone-dev-flow · v2.1.0）使用与理论手册</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -126,7 +126,7 @@
     <div class="brand">
       <span>stone 开发流程</span>
       <span class="badge">stone-dev-flow</span>
-      <span class="badge badge-green">v2.0.0</span>
+      <span class="badge badge-green">v2.1.0</span>
     </div>
     <nav class="nav">
       <a href="#readme">安装与使用</a>
@@ -144,7 +144,7 @@
     <p>三层闭环 AI 研发工程套件：always_on 极简铁律 + 按需加载方法论 Skill + Stop 生命周期物理门禁，防止 AI 偷懒与交付半成品。</p>
     <div class="hero-meta">
       <a class="hero-chip" href="https://github.com/stone4487/stone-dev-flow" target="_blank" rel="noopener">GitHub: stone4487/stone-dev-flow ↗</a>
-      <span class="hero-chip">版本：v2.0.0</span>
+      <span class="hero-chip">版本：v2.1.0</span>
       <span class="hero-chip">架构：always_on 铁律 × 按需 Skill × Stop 物理门禁</span>
     </div>
   </div>
@@ -232,17 +232,16 @@ git push origin v1.0.0</code></pre></div></section>
 <p>你必须把本规则视为最高优先级工程纪律，严禁因长对话或小改动而跳过：</p>
 <ol><li><strong>按场景自动加载 <code>stone-dev-flow</code> 技能（不靠用户点名）</strong>：</li></ol>
 <ul><li>新项目/模糊想法 → 先读 <code>references/01-discovery-and-scope.md</code>（先裁剪边界与静态原型，未拍板不写业务代码）。</li><li>原型已定进入开发 → 先读 <code>references/02-risk-spiral-and-dag.md</code>（按风险螺旋先打穿高风险链路，模块解耦）。</li><li>准备交付里程碑 / 用户报 Bug → 先读 <code>references/03-cuj-qa-and-defects.md</code> 与 <code>references/05-defect-regression-bank.md</code>。</li><li>接管已有代码的老项目 → 先读 <code>references/04-brownfield-takeover.md</code>（严禁推倒重写，先建保护网）。</li></ul>
-<ol><li><strong>严禁交半成品（物理门禁硬卡点）</strong>：</li></ol>
-<ul><li>只要本轮改动了代码，交付前必须运行项目验证脚本（<code>scripts/verify.mjs</code> 或 <code>npm run verify</code>）；若项目尚未配置，至少完成语法检查与真实入口验证。</li><li><strong>禁止假测试、禁止删改有效断言凑绿灯、禁止用 <code>if/else</code> 死模板冒充真语义智能</strong>。</li><li>严禁产生 <code>*副本*</code> / <code>*.bak</code> / 平行测试页割裂主页面；每次有效交付同步更新版本号与 <code>CHANGELOG.md</code>。</li></ul>
-<ol><li><strong>根因优先 &amp; 证据驱动</strong>：</li></ol>
-<ul><li>修 Bug 必须先复现并给出运行时证据与根因，禁止静默 <code>return</code> 或表面补丁。</li><li>决策与汇报简明说人话（零开发术语堆砌）；仅在 L3 关键决策（范围变更、核心交互范式、不可逆架构、外部成本/合规、连续 3 轮卡死）时停下来给 2–3 个选项与推荐项，其余自主闭环。</li></ul>
-<ol><li><strong>控制上下文腐烂</strong>：</li></ol>
-<ul><li>1 个明确模块/任务尽量在干净短会话内闭环提交；长对话超 15 轮或上下文过重时主动提醒用户开启新会话或 <code>/compact</code>。</li></ul></section>
-  <section id="skill"><h2>stone 开发流程（stone-dev-flow · v2.0.0）</h2>
-<p>本套件已升级为 <strong>三层物理闭环工程包</strong>（<code>always_on</code> 常驻铁律 <code>rules/AGENTS.md</code> × 按需加载剧本 <code>SKILL.md</code> × <code>Stop</code> 生命周期门禁 <code>hooks/stop-gate.mjs</code> + 跨 Agent 中立脚本 <code>scripts/verify.mjs</code>），彻底解决“Skill 只靠 AI 自觉、长对话忘规则、交付半成品”的问题。完整理论依据见 <a href="./THEORY.md">THEORY.md</a>，安装与多项目/跨 Agent 接入指南见 <a href="./README.md">README.md</a>，可视化手册见 <a href="./index.html">index.html</a>。</p>
+<ol><li><strong>物理门禁与自生长校验（不靠自觉）</strong>：</li></ol>
+<ul><li>只要本轮改动了代码，交付前必须跑通 <code>scripts/verify.mjs</code>（Antigravity <code>Stop</code> Hook 会自动复核，未过直接打回）。</li><li><strong>自生长门禁</strong>：每完成 1 个核心业务功能或修好 1 个真实 Bug，顺手在 <code>scripts/checks/</code> 下新增 1 个极简 <code>*.check.mjs</code> 真实断言文件（<code>verify.mjs</code> 会自动发现执行），严禁把门禁停留在“只查语法”。</li><li><strong>禁止假测试、禁止删改有效断言凑绿灯、禁止用 <code>if/else</code> 死模板冒充真语义智能</strong>。</li></ul>
+<ol><li><strong>单一事实源 &amp; 轻量化版本纪律</strong>：</li></ol>
+<ul><li>禁止多份文件手写重复内容（易漏同步）；展示页/派生文档优先脚本自动生成并用 <code>verify.mjs</code> 校验一致。</li><li>日常小改靠 <code>git commit</code> 留痕；仅在<strong>里程碑/发版交付</strong>时递增版本号并更新 <code>CHANGELOG.md</code>，严禁产生 <code>*副本*</code> / <code>*.bak</code> / 平行测试页。</li></ul>
+<ol><li><strong>根因优先、人话沟通 &amp; 控上下文</strong>：</li></ol>
+<ul><li>修 Bug 必须先给运行时证据与根因，禁止静默 <code>return</code> 或表面补丁；仅在 L3 关键决策（范围变更、核心交互范式、不可逆架构、外部成本/合规、连续 3 轮卡死）时停下来给 2–3 个选项与推荐项。</li><li>1 个明确模块尽量在干净短会话内闭环；长对话超 15 轮或上下文过重时主动提醒新开会话或 <code>/compact</code>。</li></ul></section>
+  <section id="skill"><h2>stone 开发流程（stone-dev-flow · v2.1.0）</h2>
+<blockquote>职责边界：常驻红线见 <a href="./rules/AGENTS.md">rules/AGENTS.md</a>，安装与跨 Agent 接入见 <a href="./README.md">README.md</a>，理论溯源见 <a href="./THEORY.md">THEORY.md</a>。本文件专注<strong>场景路由与可执行剧本</strong>（不重复抄写安装与常驻铁律）。</blockquote>
 <h3>核心权责边界（每次激活必守）</h3>
-<ul><li><strong>用户角色（PO / 决策与验收官）</strong>：负责明确需求、拍板原型与 L3 关键决策、验收里程碑 Gate；<strong>禁止让用户替 AI 肉测基础 Bug</strong>。</li><li><strong>Agent 角色（自治研发与 QA 团队）</strong>：负责调研、解耦设计、逐模块编码、独立真实环境验收与自修 Bug；<strong>未过真实环境 CUJ 验收禁止交付</strong>。</li><li><strong>六条实施铁律</strong>：</li></ul>
-<ol><li><strong>根因优先</strong>：修 Bug 必须给运行时证据与根因，禁止打表面补丁或静默 <code>return</code> / 静默兜底。</li><li><strong>禁止放宽测试标准</strong>：绝不通过删改有效断言或降低验收口径来凑绿灯。</li><li><strong>证据驱动（U/D/R）</strong>：规则必须标明依据（<code>U</code> 用户拍板 / <code>D</code> 既有决策 / <code>R</code> 外部一手调研），不凭印象瞎编。</li><li><strong>极简去 AI 味</strong>：单文件尽量 <code>&lt;=600</code> 行，防功能堆叠与代码堆叠（AI Slop）；业务界面与汇报零开发术语、零废话。</li><li><strong>禁止假智能造假与只报汇总绿灯</strong>：凡需要语义理解/跨品类改写的能力，<strong>严禁用静态 <code>if/else</code> 死模板冒充真智能</strong>（未接真模型时只交付确定性规则与标准约束契约）；里程碑交付<strong>必须裸露 6–10 组对抗样本的原始输入与完整原始输出</strong>供用户 10 秒裸审，禁止只报“xx/xx 全绿”。</li><li><strong>自动化交付门禁硬卡点（不靠自觉靠报错拦截）</strong>：任何哪怕 1 行的前端/原型/入口改动，交付前<strong>必须运行项目的自动化交付门禁脚本</strong>（用真实浏览器打开用户入口，断言 0 console/pageerror、关键模块真实可见非空、核心结构锁死未篡改、无多余副本文件、版本号与 CHANGELOG 一致），退出码非 0 严禁向用户交付。</li></ol>
+<ul><li><strong>用户角色（PO / 决策与验收官）</strong>：负责明确需求、拍板原型与 L3 关键决策、验收里程碑 Gate；<strong>禁止让用户替 AI 肉测基础 Bug</strong>。</li><li><strong>Agent 角色（自治研发与 QA 团队）</strong>：负责调研、解耦设计、逐模块编码、独立真实环境验收、将核心功能/Bug 沉淀为 <code>scripts/checks/*.check.mjs</code> 回归断言；<strong>未过真实环境 CUJ 与门禁禁止交付</strong>。</li><li><strong>反造假与证据底线</strong>：规则必须标明依据（<code>U</code> 用户拍板 / <code>D</code> 既有决策 / <code>R</code> 外部调研）；严禁用静态 <code>if/else</code> 死模板冒充真语义智能；里程碑交付须裸露 6–10 组对抗样本原始输入与输出供 10 秒裸审。</li></ul>
 <hr>
 <h3>场景路由（按当前需求只读对应参考文档，禁止一次全读）</h3>
 <h4>场景 1 · 启动新项目（前半段：共创破冰 + 裁剪边界 + 静态原型）</h4>
@@ -304,6 +303,8 @@ git push origin v1.0.0</code></pre></div></section>
     </details>
   </section>
   <section id="changelog"><h2>Changelog — stone 开发流程（<code>stone-dev-flow</code>）</h2>
+<h3>v2.1.0 (2026-12-30)</h3>
+<ul><li><strong>单一事实源（SSOT）自动构建 HTML</strong>：新增 <code>scripts/build-html.mjs</code> 与自身门禁 <code>scripts/verify.mjs</code>，<code>index.html</code> 改为直接从 <code>plugin.json</code> 与源 Markdown 自动生成并强校验同步，彻底消灭双源手写漏同步（并沉淀为回归库 <code>D-09</code>）。</li><li><strong>文档职责硬切分</strong>：<code>rules/AGENTS.md</code>（≤20 行常驻红线）、<code>SKILL.md</code>（场景路由与剧本）、<code>README.md</code>（安装与维护）各自归位，消除重复抄写。</li><li><strong>轻量化版本纪律（修正 <code>D-08</code>）</strong>：日常小改只用 Git commit 留痕，仅在里程碑/发版交付时递增版本号并更新 <code>CHANGELOG.md</code>，并由 <code>verify.mjs</code> 自动校验一致性。</li><li><strong>自生长业务门禁机制</strong>：<code>resources/verify.template.mjs</code> 新增 <code>scripts/checks/*.check.mjs</code> 自动发现执行机制，并在常驻铁律中规定“每完成 1 个核心功能或修好 1 个真 Bug，自动追加 1 个 <code>.check.mjs</code> 真实断言”，让 <code>Stop</code> Hook 随项目演进自动变厚。</li></ul>
 <h3>v2.0.0 (2026-12-29)</h3>
 <ul><li><strong>架构升级：从“纯 Skill 文档”升级为“三层物理闭环工程套件（Antigravity 插件 + 跨 Agent 套件）”</strong>：</li><li><strong>第 1 层（常驻反射神经）</strong>：新增 <code>rules/AGENTS.md</code>（≤20 行 <code>always_on</code> 极简铁律），每轮强注入核心红线与场景路由，不再依赖用户口头提醒或 AI 记性；</li><li><strong>第 2 层（按需操作手册）</strong>：保留 <code>SKILL.md</code> + <code>references/01–05</code> + <code>resources/</code> 渐进式加载，零 Token 浪费；</li><li><strong>第 3 层（物理裁判门禁）</strong>：新增 <code>plugin.json</code>、<code>hooks.json</code> 与 <code>hooks/stop-gate.mjs</code>（基于 Antigravity 原生 <strong><code>Stop</code> Hook</strong>，而非每步误触发的 <code>PostInvocation</code>），在 AI 准备停下来交付的瞬间自动拦截：</li><li>纯问答/无代码变更毫秒级放行；</li><li>优先运行项目中立脚本 <code>scripts/verify.mjs</code>（或 <code>npm run verify</code>），无脚本时自动兜底检查改动文件的 JS 语法、JSON 合法性与多余副本垃圾文件；</li><li>内置防死循环安全阀（单轮最多强行打回 <code>2</code> 次，防止烧光算力）。</li><li><strong>多项目 &amp; 跨 Agent 一键接入</strong>：新增 <code>resources/verify.template.mjs</code> 与 <code>scripts/init-project.mjs</code>（支持 <code>--mode brownfield|new</code>，安全不覆盖已有文件），并升级 <code>sync-local.ps1</code> 同时同步 Antigravity 全局插件目录与 <code>~/.agents/skills/</code>。</li></ul>
 <h3>v1.1.1 (2026-12-29)</h3>
@@ -314,7 +315,7 @@ git push origin v1.0.0</code></pre></div></section>
 <ul><li>首个正式开源与个人长期维护版本发布（仓库：<code>https://github.com/stone4487/stone-dev-flow</code>）。</li><li>完整内置：</li><li><code>SKILL.md</code>：主入口与 4 大场景按需路由 + 4 条实施铁律；</li><li><code>README.md</code>：全平台安装、场景使用与本地/GitHub 维护指南；</li><li><code>THEORY.md</code>：完整理论依据与四大方法论支柱溯源（06 边界原则 + 风险螺旋/CUJ/DAG/逃逸缺陷 + 土豆姐 <code>pstack</code> &amp; Harness Engineering + 真实项目实战复盘）；</li><li><code>references/01–04</code>：前半段共创、后半段自治、独立 QA 与逃逸缺陷、棕地老项目 4 套按需加载剧本；</li><li><code>resources/*.template.md</code>：跨 Agent 项目初始化 4 件套模板（<code>AGENTS.md</code> / <code>PROJECT_PROFILE.md</code> / <code>CONTRACTS.md</code> / <code>TASKS.md</code>）；</li><li><code>sync-local.ps1</code>：Windows 本机一键同步至全局 <code>~/.agents/skills/stone-dev-flow</code> 脚本。</li></ul></section>
 
   <div class="footer">
-    stone 开发流程（stone-dev-flow · v2.0.0）｜单一事实源自动生成｜MIT License
+    stone 开发流程（stone-dev-flow · v2.1.0）｜单一事实源自动生成｜MIT License
   </div>
 </main>
 

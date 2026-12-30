@@ -1,5 +1,11 @@
 # Changelog — stone 开发流程（`stone-dev-flow`）
 
+## v2.1.0 (2026-12-30)
+- **单一事实源（SSOT）自动构建 HTML**：新增 `scripts/build-html.mjs` 与自身门禁 `scripts/verify.mjs`，`index.html` 改为直接从 `plugin.json` 与源 Markdown 自动生成并强校验同步，彻底消灭双源手写漏同步（并沉淀为回归库 `D-09`）。
+- **文档职责硬切分**：`rules/AGENTS.md`（≤20 行常驻红线）、`SKILL.md`（场景路由与剧本）、`README.md`（安装与维护）各自归位，消除重复抄写。
+- **轻量化版本纪律（修正 `D-08`）**：日常小改只用 Git commit 留痕，仅在里程碑/发版交付时递增版本号并更新 `CHANGELOG.md`，并由 `verify.mjs` 自动校验一致性。
+- **自生长业务门禁机制**：`resources/verify.template.mjs` 新增 `scripts/checks/*.check.mjs` 自动发现执行机制，并在常驻铁律中规定“每完成 1 个核心功能或修好 1 个真 Bug，自动追加 1 个 `.check.mjs` 真实断言”，让 `Stop` Hook 随项目演进自动变厚。
+
 ## v2.0.0 (2026-12-29)
 - **架构升级：从“纯 Skill 文档”升级为“三层物理闭环工程套件（Antigravity 插件 + 跨 Agent 套件）”**：
   - **第 1 层（常驻反射神经）**：新增 `rules/AGENTS.md`（≤20 行 `always_on` 极简铁律），每轮强注入核心红线与场景路由，不再依赖用户口头提醒或 AI 记性；
