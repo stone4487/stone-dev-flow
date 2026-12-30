@@ -4,6 +4,10 @@
 $ErrorActionPreference = "Stop"
 $src = $PSScriptRoot
 
+# 0. 先从单一事实源自动重新编译 index.html，杜绝文档与 HTML 不同步
+node (Join-Path $src "scripts\build-html.mjs")
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 $pluginDst = Join-Path $env:USERPROFILE ".gemini\config\plugins\stone-dev-flow"
 $pluginSkillDst = Join-Path $pluginDst "skills\stone-dev-flow"
 $globalSkillDst = Join-Path $env:USERPROFILE ".agents\skills\stone-dev-flow"
