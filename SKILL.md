@@ -54,7 +54,15 @@ description: >-
   3. **高频缺陷回归库必检**：按 `05-defect-regression-bank.md` 逐条扫描同类任务历史高频坑；
   4. **逃逸缺陷双问与沉淀**：先问为何现有测试没拦住 → 补稳定复现的红灯测试 → 再修根因验全绿；若属跨项目通用缺陷，同步追加到 `05-defect-regression-bank.md`。
 
-### 场景 4 · 接管已开发一半的项目（棕地 Brownfield）
-- **何时走**：面对已有代码、测试不全或历史耦合的老项目。
+### 场景 4 · 接管已开发一半的项目（棕地 Brownfield）与跨 Agent 交接
+- **何时走**：面对已有代码的老项目，或从另一个 Agent（Antigravity / Cursor / Claude Code / Codex）接棒继续开发。
 - **必读剧本**：[04-brownfield-takeover.md](./references/04-brownfield-takeover.md)
-- **标准动作**：严禁推倒重写；执行「逆向测绘地图 → 先织现有核心 CUJ 回归保护网 → 局部绞杀式解耦 → 增量切入新流程」。
+- **标准动作**：
+  1. **跨 Agent 无缝接棒**：先读项目根目录 `AGENTS.md` + `TASKS.md` + 运行 `node scripts/verify.mjs` 摸清现状，不让用户重复解释背景；
+  2. **老项目改造**：严禁推倒重写；执行「逆向测绘地图 → 先织现有核心 CUJ 回归保护网 → 局部绞杀式解耦 → 增量切入新流程」。
+
+### 场景 5 · 项目/大版本收口与个人流程自进化
+- **何时走**：一个项目或大版本交付完毕，或用户明确要求“把这个教训沉淀到 `stone-dev-flow`”。
+- **标准动作**：
+  1. 做 5 分钟极简复盘：只筛选本轮**最痛的 1–2 条**跨项目通用教训（严禁一次堆砌十几条导致规则臃肿失效）；
+  2. 经用户点头后，追加到 `references/05-defect-regression-bank.md` 或对应剧本，运行 `.\sync-local.ps1`（自动重编 `index.html` + 同步插件与全局 Skill）并推送 GitHub。
