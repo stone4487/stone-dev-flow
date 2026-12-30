@@ -588,35 +588,59 @@
     </details>
   </section>
 
-  <!-- 五、安装与分享给别人 -->
+  <!-- 五、安装、三层门禁与跨 Agent 接入 -->
   <section id="install">
-    <h2>五、安装与分享给别人（全平台通用）</h2>
-    <p>把仓库地址 <code>https://github.com/stone4487/stone-dev-flow</code> 发给对方，按对方使用的 AI 工具执行对应命令后<b>新开会话</b>即可：</p>
+    <h2>五、安装、三层物理门禁与跨 Agent 接入</h2>
+    <p>v2.0.0 已从“纯 Skill 文档”升级为<b>三层物理闭环工程套件</b>（不靠 AI 自觉、不靠口头提醒）：</p>
 
-    <h3>1. Antigravity / Cursor / Codex / Gemini CLI（全局安装）</h3>
+    <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+      <div class="box box-blue">
+        <div class="box-title">第 1 层 · 常驻铁律（always_on）</div>
+        <code>rules/AGENTS.md</code>（≤20 行），每轮强制注入，焊死红线与场景路由。
+      </div>
+      <div class="box">
+        <div class="box-title">第 2 层 · 按需剧本（Skill）</div>
+        <code>SKILL.md</code> + <code>references/01–05</code>，按场景加载，零 Token 浪费。
+      </div>
+      <div class="box box-green">
+        <div class="box-title">第 3 层 · 物理门禁（Stop Hook）</div>
+        <code>hooks/stop-gate.mjs</code> + <code>scripts/verify.mjs</code>，交差前自动拦死半成品（纯问答毫秒放行，最多打回 2 次防死循环）。
+      </div>
+    </div>
+
+    <h3>1. Antigravity 完整三层插件（含 always_on 铁律 + Stop 物理门禁）</h3>
     <div class="code-wrap">
       <button class="copy-btn" onclick="copyPre(this)">复制</button>
-      <pre><code># Windows (PowerShell)
+      <pre><code># Windows (PowerShell)：克隆到本地维护仓库后一键同步安装插件 + 全局 Skill
+git clone https://github.com/stone4487/stone-dev-flow.git "H:\AI工具\stone-dev-flow"
+cd "H:\AI工具\stone-dev-flow"
+.\sync-local.ps1</code></pre>
+    </div>
+
+    <h3>2. 现有老项目 / 全新项目一键接入（跨所有 Agent 通用）</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyPre(this)">复制</button>
+      <pre><code># 现有老项目（安全不覆盖已有文件，补齐 AGENTS.md + CLAUDE.md + scripts/verify.mjs）
+node "H:\AI工具\stone-dev-flow\scripts\init-project.mjs" "你的现有项目路径" --mode brownfield
+
+# 全新项目（额外补齐 PROJECT_PROFILE.md + CONTRACTS.md + TASKS.md）
+node "H:\AI工具\stone-dev-flow\scripts\init-project.mjs" "你的新项目路径" --mode new</code></pre>
+    </div>
+
+    <h3>3. 别的 Agent（Cursor / Codex / Claude Code / Gemini CLI）怎么用</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyPre(this)">复制</button>
+      <pre><code># Cursor / Codex / Gemini CLI（全局安装 Skill；项目根目录 AGENTS.md 自动生效）
 git clone https://github.com/stone4487/stone-dev-flow.git "$env:USERPROFILE\.agents\skills\stone-dev-flow"
 
-# macOS / Linux
-git clone https://github.com/stone4487/stone-dev-flow.git ~/.agents/skills/stone-dev-flow</code></pre>
+# Claude Code（全局安装 Skill；项目根目录 CLAUDE.md 自动指向 AGENTS.md，可把 Stop Hook 指向 node scripts/verify.mjs）
+git clone https://github.com/stone4487/stone-dev-flow.git "$env:USERPROFILE\.claude\skills\stone-dev-flow"</code></pre>
     </div>
 
-    <h3>2. Claude Code（全局安装）</h3>
-    <div class="code-wrap">
-      <button class="copy-btn" onclick="copyPre(this)">复制</button>
-      <pre><code># Windows (PowerShell)
-git clone https://github.com/stone4487/stone-dev-flow.git "$env:USERPROFILE\.claude\skills\stone-dev-flow"
-
-# macOS / Linux
-git clone https://github.com/stone4487/stone-dev-flow.git ~/.claude/skills/stone-dev-flow</code></pre>
-    </div>
-
-    <h3>3. 单项目团队共享 / 无 Git 发 ZIP</h3>
+    <h3>4. 单项目团队共享 / 无 Git 发 ZIP</h3>
     <ul>
-      <li><b>项目级共享</b>：克隆到目标代码仓库的 <code>.agents/skills/stone-dev-flow</code> 并提交 Git，团队成员拉代码即共享。</li>
-      <li><b>无 Git 环境</b>：在 GitHub 点 <code>Code → Download ZIP</code>，解压并重命名为 <code>stone-dev-flow</code> 放进上述 <code>skills/</code> 目录即可。</li>
+      <li><b>项目级共享</b>：把 <code>AGENTS.md</code>、<code>CLAUDE.md</code> 与 <code>scripts/verify.mjs</code> 提交到项目仓库，团队换任何 Agent 都能共用同一套红线与门禁。</li>
+      <li><b>无 Git 环境</b>：在 GitHub 点 <code>Code → Download ZIP</code>，解压并重命名为 <code>stone-dev-flow</code> 放进对应工具的 <code>plugins/</code> 或 <code>skills/</code> 目录即可。</li>
     </ul>
   </section>
 
