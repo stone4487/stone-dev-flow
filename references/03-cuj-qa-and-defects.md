@@ -5,9 +5,13 @@
 ## 一、开发与验收角色严格分离（Independent Reviewer / QA）
 
 - 写代码的会话/Agent 绝不作为最终签字验收人；
-- 里程碑交付前，必须启动**独立干净的 QA 角色**（如使用独立子 Agent + 真实浏览器 `browser` / Playwright / 真实 CLI 与本地服务）：
-  - **只读** `PROJECT_PROFILE.md`（CUJ 列表）、`CONTRACTS.md` 与可运行入口；
-  - **不依赖**开发自测脚本里的假断言，以挑刺的真实用户视角黑盒实测。
+- **跨 Harness 统一隔离协议（不依赖特定平台私有 Hook 或 session 通信）**：
+  - **模式 A（支持 Subagent 的平台，如 Antigravity / Claude Code）**：强制派发 1 个**只读、干净上下文**的独立 QA 子 Agent，只读 `PROJECT_PROFILE.md`（或 `SPEC.md`）与可运行入口，在真实环境黑盒实测并由脚本自动产出 10 秒裸审证据包；
+  - **模式 B（无 Subagent 平台，如 Cursor / Codex / WorkBuddy，或跨 Agent 交叉验）**：开发 Agent 完成后**禁止宣布交付**，只输出 1 句标准接力口令交由新干净窗口/另一 Agent 独立执行验收。
+- **跨平台物理防作弊底线**：
+  - 唯一物理裁判下沉为纯 CLI `node scripts/verify.mjs` + Git 原生 `.git/hooks/pre-commit`（平台私有 `Stop` Hook 仅作可选外挂薄壳）；
+  - **禁止跳步凑绿灯**：凡核心链路在测试中传了 `skip / mock / dryRun` 等跳过真实外部调用的参数，**严禁判 `PASS`**，必须标为 `SKIPPED（阻断交付）`；
+  - **交付物极简（不给非技术负责人塞满屏技术日志网页）**：门禁日志与截图自检留在后台供 AI 复核；交付给用户只给「可直接打开体验的真实入口 + 5 行以内大白话变更说明 + 如实披露的未测项」。
 
 ## 二、CUJ First 三层验收体系
 

@@ -9,7 +9,7 @@ description: >-
   或“逃逸缺陷复盘”时触发本技能。
 ---
 
-# stone 开发流程（stone-dev-flow · v2.1.0）
+# stone 开发流程（stone-dev-flow · v2.2.0）
 
 > 职责边界：常驻红线见 [rules/AGENTS.md](./rules/AGENTS.md)，安装与跨 Agent 接入见 [README.md](./README.md)，理论溯源见 [THEORY.md](./THEORY.md)。本文件专注**场景路由与可执行剧本**（不重复抄写安装与常驻铁律）。
 

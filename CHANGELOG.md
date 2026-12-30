@@ -1,5 +1,11 @@
 # Changelog — stone 开发流程（`stone-dev-flow`）
 
+## v2.2.0 (2026-12-30)
+- **轻量会话与子 Agent 成本护栏**：取消“每个小任务必开 Worker + Reviewer”的重型派发；默认 **1 个功能块 = 1 个干净对话**（避免超长对话上下文退化，也避免动不动开十几个子 Agent 烧算力），仅在**里程碑交差前**起 **1 个独立 QA** 做真实环境验收。
+- **禁跳步凑绿灯硬红线**：在 `rules/AGENTS.md` 与 `references/03-cuj-qa-and-defects.md` 固化禁令——核心链路测试若传 `skip / mock / dryRun` 跳过真实调用或必填输出为空，严禁判 `PASS`，只能标 `SKIPPED（阻断交付）`。
+- **交付物极简与跨 Harness 收口**：技术日志/哈希/截图证据留在 `.stone/` 供机器与 QA 查验；面向非技术负责人只给「可直接打开的真实入口 + 简短大白话变更说明 + 如实披露的未测项」，默认不再生成技术日志报告网页。
+- **跨平台队列与裸审空槽模板**：`resources/AGENTS.template.md`、`PROJECT_PROFILE.template.md`、`TASKS.template.md` 升级为平台无关的文件驱动骨架（纯 Node `verify.mjs` + Git `pre-commit`），保留项目定制槽不写死单一业务。
+
 ## v2.1.0 (2026-12-30)
 - **单一事实源（SSOT）自动构建 HTML**：新增 `scripts/build-html.mjs` 与自身门禁 `scripts/verify.mjs`，`index.html` 改为直接从 `plugin.json` 与源 Markdown 自动生成并强校验同步，彻底消灭双源手写漏同步（并沉淀为回归库 `D-09`）。
 - **文档职责硬切分**：`rules/AGENTS.md`（≤20 行常驻红线）、`SKILL.md`（场景路由与剧本）、`README.md`（安装与维护）各自归位，消除重复抄写。

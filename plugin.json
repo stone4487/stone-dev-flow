@@ -1,7 +1,7 @@
 {
   "name": "stone-dev-flow",
   "displayName": "stone 开发流程 (stone-dev-flow)",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "三层闭环 AI 研发工程套件：always_on 极简铁律 + 按需加载方法论 Skill + Stop 生命周期物理门禁，防止 AI 偷懒与交付半成品。",
   "author": {
     "name": "stone4487",
