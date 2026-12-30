@@ -92,7 +92,49 @@ try {
     if (!fs.existsSync(path.join(initDir, f))) throw new Error('init-project missing ' + f);
   }
   console.log('[PASS] Case G: init-project.mjs 新项目 6 件套初始化全部通过');
-  console.log('\n=== ALL 7 STOP-GATE TESTS PASSED ===');
+
+  // Case H: Non-git workspace with verify.mjs -> passes once, skips on pure Q&A, re-runs on code change
+  const nonGitDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stone-nongit-test-'));
+  const parentDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stone-subproj-test-'));
+  try {
+    const markerFile = path.join(nonGitDir, '.verify-ran-count');
+    fs.mkdirSync(path.join(nonGitDir, 'scripts'), { recursive: true });
+    fs.writeFileSync(path.join(nonGitDir, 'app.js'), 'export const v = 1;\n');
+    fs.writeFileSync(
+      path.join(nonGitDir, 'scripts', 'verify.mjs'),
+      `import fs from 'node:fs'; const f = ${JSON.stringify(markerFile)}; const n = fs.existsSync(f) ? Number(fs.readFileSync(f,'utf8')) : 0; fs.writeFileSync(f, String(n+1));\n`
+    );
+    const ngPayload = { ...basePayload, conversationId: 'conv-nongit', cwd: nonGitDir, continuationActive: false };
+    const rH1 = runHook(ngPayload);
+    if (rH1.decision || fs.readFileSync(markerFile, 'utf8') !== '1') {
+      throw new Error('Case H1 failed: expected initial verify run');
+    }
+    const rH2 = runHook(ngPayload);
+    if (rH2.decision || fs.readFileSync(markerFile, 'utf8') !== '1') {
+      throw new Error('Case H2 failed: expected instant skip when no code changed in non-git dir');
+    }
+    fs.writeFileSync(path.join(nonGitDir, 'app.js'), 'export const v = 222;\n');
+    const rH3 = runHook(ngPayload);
+    if (rH3.decision || fs.readFileSync(markerFile, 'utf8') !== '2') {
+      throw new Error('Case H3 failed: expected verify re-run after code change in non-git dir');
+    }
+    console.log('[PASS] Case H: 非 Git 目录纯问答秒跳过、改代码后自动重跑门禁');
+
+    // Case I: Nested 1st-level subproject auto-discovery when workspace root has no scripts/verify.mjs
+    const subProj = path.join(parentDir, 'sub-app');
+    fs.mkdirSync(path.join(subProj, 'scripts'), { recursive: true });
+    fs.writeFileSync(path.join(subProj, 'scripts', 'verify.mjs'), "console.error('sub-app gate fail'); process.exit(1);\n");
+    const rI = runHook({ ...basePayload, conversationId: 'conv-subproj', cwd: parentDir, continuationActive: false });
+    if (rI.decision !== 'continue' || !rI.reason.includes('sub-app/scripts/verify.mjs') || !rI.reason.includes('sub-app gate fail')) {
+      throw new Error('Case I failed: ' + JSON.stringify(rI));
+    }
+    console.log('[PASS] Case I: 多子项目工作区自动探测一级子目录 scripts/verify.mjs 并拦截');
+  } finally {
+    fs.rmSync(nonGitDir, { recursive: true, force: true });
+    fs.rmSync(parentDir, { recursive: true, force: true });
+  }
+
+  console.log('\n=== ALL 9 STOP-GATE TESTS PASSED ===');
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }

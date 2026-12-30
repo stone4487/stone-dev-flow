@@ -67,8 +67,9 @@ check('无多余副本/临时文件', () => {
 
 // 3. 自生长业务与 CUJ 断言插件：自动发现并执行 scripts/checks/*.check.mjs
 const checksDir = path.join(root, 'scripts', 'checks');
+let checkFiles = [];
 if (fs.existsSync(checksDir) && fs.statSync(checksDir).isDirectory()) {
-  const checkFiles = fs
+  checkFiles = fs
     .readdirSync(checksDir)
     .filter((f) => f.endsWith('.check.mjs') || f.endsWith('.check.js'))
     .sort();
@@ -84,6 +85,9 @@ if (fs.existsSync(checksDir) && fs.statSync(checksDir).isDirectory()) {
       }
     });
   }
+}
+if (checkFiles.length === 0) {
+  console.log('  [INFO] scripts/checks/ 暂无业务断言：每完成 1 个核心功能或修 1 个真 Bug，请顺手新增 *.check.mjs');
 }
 
 if (errors.length > 0) {

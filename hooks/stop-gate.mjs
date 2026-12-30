@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 const MAX_RETRIES = Math.max(1, Number.parseInt(process.env.STONE_GATE_MAX_RETRIES || '2', 10) || 2);
@@ -60,29 +61,33 @@ function getStateFilePath(payload) {
   return path.join(baseDir, `.stop-gate-${convId}.json`);
 }
 
-function readRetryCount(stateFile, continuationActive) {
-  if (!continuationActive) {
-    try {
-      fs.writeFileSync(stateFile, JSON.stringify({ retries: 0, updatedAt: Date.now() }));
-    } catch {
-      // ignore
-    }
-    return 0;
-  }
+function readState(stateFile) {
   try {
-    const data = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
-    return Number(data.retries || 0);
+    return JSON.parse(fs.readFileSync(stateFile, 'utf8')) || {};
   } catch {
-    return 0;
+    return {};
   }
 }
 
-function writeRetryCount(stateFile, retries) {
+function writeState(stateFile, patch) {
   try {
-    fs.writeFileSync(stateFile, JSON.stringify({ retries, updatedAt: Date.now() }));
+    const prev = readState(stateFile);
+    fs.writeFileSync(stateFile, JSON.stringify({ ...prev, ...patch, updatedAt: Date.now() }));
   } catch {
     // ignore
   }
+}
+
+function readRetryCount(stateFile, continuationActive) {
+  if (!continuationActive) {
+    writeState(stateFile, { retries: 0 });
+    return 0;
+  }
+  return Number(readState(stateFile).retries || 0);
+}
+
+function writeRetryCount(stateFile, retries) {
+  writeState(stateFile, { retries });
 }
 
 function getGitChanges(cwd) {
@@ -126,44 +131,103 @@ function isCodeOrConfigFile(filePath) {
   return codeExts.has(ext);
 }
 
-function runProjectVerify(cwd) {
-  const candidates = [
-    { file: path.join(cwd, 'scripts', 'verify.mjs'), cmd: process.execPath, args: ['scripts/verify.mjs'], label: 'node scripts/verify.mjs' },
-    { file: path.join(cwd, 'scripts', 'verify.js'), cmd: process.execPath, args: ['scripts/verify.js'], label: 'node scripts/verify.js' }
-  ];
-
-  for (const c of candidates) {
-    if (fs.existsSync(c.file)) {
-      const res = spawnSync(c.cmd, c.args, {
-        cwd,
-        encoding: 'utf8',
-        timeout: VERIFY_TIMEOUT_MS,
-        env: { ...process.env, STONE_STOP_GATE: '1' }
-      });
-      return { found: true, label: c.label, status: res.status ?? 1, stdout: res.stdout, stderr: res.stderr, error: res.error };
-    }
-  }
-
-  const pkgPath = path.join(cwd, 'package.json');
-  if (fs.existsSync(pkgPath)) {
-    try {
-      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-      if (pkg && pkg.scripts && pkg.scripts.verify) {
-        const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-        const res = spawnSync(npmCmd, ['run', 'verify'], {
-          cwd,
-          encoding: 'utf8',
-          timeout: VERIFY_TIMEOUT_MS,
-          env: { ...process.env, STONE_STOP_GATE: '1' }
+function findVerifyTargets(cwd) {
+  const targets = [];
+  const checkDir = (dir, prefix = '') => {
+    for (const rel of ['scripts/verify.mjs', 'scripts/verify.js']) {
+      const full = path.join(dir, rel);
+      if (fs.existsSync(full)) {
+        targets.push({
+          cwd: dir,
+          cmd: process.execPath,
+          args: [rel],
+          label: `node ${prefix}${rel}`
         });
-        return { found: true, label: 'npm run verify', status: res.status ?? 1, stdout: res.stdout, stderr: res.stderr, error: res.error };
+        return true;
       }
+    }
+    const pkgPath = path.join(dir, 'package.json');
+    if (fs.existsSync(pkgPath)) {
+      try {
+        const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+        if (pkg && pkg.scripts && pkg.scripts.verify) {
+          const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+          targets.push({
+            cwd: dir,
+            cmd: npmCmd,
+            args: ['run', 'verify'],
+            label: `${prefix}npm run verify`
+          });
+          return true;
+        }
+      } catch {
+        // handled by JSON check
+      }
+    }
+    return false;
+  };
+
+  if (checkDir(cwd, '')) return targets;
+
+  // Fallback: scan direct 1st-level subdirectories for nested workspace projects
+  try {
+    for (const entry of fs.readdirSync(cwd, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+      checkDir(path.join(cwd, entry.name), `${entry.name}/`);
+    }
+  } catch {
+    // ignore unreadable dirs
+  }
+  return targets;
+}
+
+function computeCodeFingerprint(dirs) {
+  const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'tmp', 'cache', 'coverage', 'models', '.doubao-profile']);
+  const rows = [];
+  const walk = (rootDir, curDir, depth) => {
+    if (depth > 3 || rows.length > 1500) return;
+    let entries;
+    try {
+      entries = fs.readdirSync(curDir, { withFileTypes: true });
     } catch {
-      // handled by JSON check below
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.name.startsWith('.') || SKIP_DIRS.has(entry.name)) continue;
+      const full = path.join(curDir, entry.name);
+      if (entry.isDirectory()) {
+        walk(rootDir, full, depth + 1);
+      } else if (isCodeOrConfigFile(entry.name)) {
+        try {
+          const st = fs.statSync(full);
+          rows.push(`${path.relative(rootDir, full)}:${st.size}:${Math.trunc(st.mtimeMs)}`);
+        } catch {
+          // ignore
+        }
+      }
+    }
+  };
+  for (const d of dirs) walk(d, d, 0);
+  rows.sort();
+  return crypto.createHash('sha1').update(rows.join('\n')).digest('hex');
+}
+
+function runProjectVerifyTargets(targets) {
+  const failures = [];
+  for (const t of targets) {
+    const res = spawnSync(t.cmd, t.args, {
+      cwd: t.cwd,
+      encoding: 'utf8',
+      timeout: VERIFY_TIMEOUT_MS,
+      env: { ...process.env, STONE_STOP_GATE: '1' }
+    });
+    if ((res.status ?? 1) !== 0) {
+      const detail = trimText([res.stdout, res.stderr, res.error?.message].filter(Boolean).join('\n'));
+      failures.push(`项目门禁脚本 \`${t.label}\` 失败（退出码 ${res.status ?? 1}）：\n${detail}`);
     }
   }
-
-  return { found: false };
+  return failures;
 }
 
 function runBaselineChecks(cwd, entries) {
@@ -229,17 +293,29 @@ function main() {
 
   const git = getGitChanges(cwd);
   const modifiedCodeFiles = git.entries.filter((e) => isCodeOrConfigFile(e.filePath));
+  const verifyTargets = findVerifyTargets(cwd);
 
   // Pure Q&A or docs-only turn with no code changes -> zero-overhead pass-through
   if (git.isGit && modifiedCodeFiles.length === 0) {
     allowStop();
   }
-  // Not a git repo and no project verify script -> do not block arbitrary folders
-  if (!git.isGit && !fs.existsSync(path.join(cwd, 'scripts', 'verify.mjs')) && !fs.existsSync(path.join(cwd, 'scripts', 'verify.js'))) {
+  // Not a git repo and no project verify script (root or 1st-level subproject) -> do not block arbitrary folders
+  if (!git.isGit && verifyTargets.length === 0) {
     allowStop();
   }
 
   const stateFile = getStateFilePath(payload);
+  let nonGitFp = null;
+  if (!git.isGit) {
+    const scanDirs = Array.from(new Set([cwd, ...verifyTargets.map((t) => t.cwd)]));
+    nonGitFp = computeCodeFingerprint(scanDirs);
+    const prevFp = readState(stateFile).nonGitFp;
+    if (!payload.continuationActive && prevFp && prevFp === nonGitFp) {
+      // Non-git workspace with zero code mtime/size changes since last green pass -> instant pass-through
+      allowStop();
+    }
+  }
+
   const currentRetries = readRetryCount(stateFile, Boolean(payload.continuationActive));
   if (currentRetries >= MAX_RETRIES) {
     // Hit safety cap: allow stop so the agent reports the remaining blocker honestly
@@ -253,11 +329,9 @@ function main() {
     issues.push(...runBaselineChecks(cwd, git.entries));
   }
 
-  // Tier 1: project-level deterministic verify script
-  const verifyRes = runProjectVerify(cwd);
-  if (verifyRes.found && verifyRes.status !== 0) {
-    const detail = trimText([verifyRes.stdout, verifyRes.stderr, verifyRes.error?.message].filter(Boolean).join('\n'));
-    issues.push(`项目门禁脚本 \`${verifyRes.label}\` 失败（退出码 ${verifyRes.status}）：\n${detail}`);
+  // Tier 1: project-level deterministic verify script (root or 1st-level subprojects)
+  if (verifyTargets.length > 0) {
+    issues.push(...runProjectVerifyTargets(verifyTargets));
   }
 
   if (issues.length > 0) {
@@ -270,6 +344,10 @@ function main() {
       ...issues.map((msg, i) => `${i + 1}. ${msg}`)
     ].join('\n');
     blockStop(reason);
+  }
+
+  if (!git.isGit && nonGitFp) {
+    writeState(stateFile, { nonGitFp, retries: 0 });
   }
 
   allowStop();
